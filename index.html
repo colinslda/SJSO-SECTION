@@ -1,0 +1,1259 @@
+```html
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-white">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SJSO — Pupitre des 1ers Violons</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Manifest & PWA Configuration -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .serif-title {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    /* Masquer la barre de défilement pour un look natif */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Styles d'impression */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white;
+        color: black;
+      }
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col text-neutral-900 bg-white selection:bg-neutral-900 selection:text-white">
+
+  <!-- APP CONTAINER -->
+  <div class="flex-1 flex flex-col max-w-5xl w-full mx-auto bg-white border-x border-neutral-100 min-h-screen pb-24 md:pb-6">
+    
+    <!-- HEADER -->
+    <header class="border-b border-neutral-200 px-6 py-5 sticky top-0 bg-white z-40 no-print">
+      <div class="flex justify-between items-center">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs tracking-widest font-bold uppercase bg-black text-white px-2 py-0.5">SJSO</span>
+            <span class="text-xs tracking-widest text-neutral-400 font-semibold">PREMIERS VIOLONS</span>
+          </div>
+          <h1 class="text-2xl font-semibold serif-title mt-1 tracking-tight">Registre & Absences</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Quick Print / Export -->
+          <button onclick="window.print()" class="p-2 border border-neutral-200 hover:bg-neutral-50 rounded-lg transition-colors" title="Imprimer">
+            <i data-lucide="printer" class="w-4 h-4 text-neutral-600"></i>
+          </button>
+          <button onclick="switchTab('settings')" class="p-2 border border-neutral-200 hover:bg-neutral-50 rounded-lg transition-colors" title="Paramètres">
+            <i data-lucide="settings" class="w-4 h-4 text-neutral-600"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT SCROLL AREA -->
+    <main class="flex-1 px-4 md:px-6 py-6">
+
+      <!-- TOP METRICS SUMMARY -->
+      <section id="dashboard-summary" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8 no-print">
+        <div class="border border-neutral-200 p-4 rounded-xl flex flex-col justify-between bg-neutral-50/50">
+          <span class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Effectif Actif</span>
+          <span id="stat-active-count" class="text-3xl font-bold tracking-tight mt-2 serif-title">0</span>
+        </div>
+        <div class="border border-neutral-200 p-4 rounded-xl flex flex-col justify-between bg-neutral-50/50">
+          <span class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Sous Alerte (2 Abs.)</span>
+          <span id="stat-warning-count" class="text-3xl font-bold tracking-tight text-neutral-950 mt-2 flex items-center gap-2 font-bold text-amber-600">
+            0 <span class="text-xs font-sans px-1.5 py-0.5 bg-amber-50 text-amber-700 rounded-md">Alerte</span>
+          </span>
+        </div>
+        <div class="border border-neutral-200 p-4 rounded-xl flex flex-col justify-between bg-neutral-50/50">
+          <span class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Remplaçants</span>
+          <span id="stat-subs-count" class="text-3xl font-bold tracking-tight mt-2 serif-title">0</span>
+        </div>
+        <div class="border border-neutral-200 p-4 rounded-xl flex flex-col justify-between bg-neutral-50/50">
+          <span class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Dernier Projet</span>
+          <span id="stat-last-session" class="text-sm font-semibold tracking-tight text-neutral-700 mt-3 truncate">—</span>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 1: MUSICIANS ==================== -->
+      <section id="tab-musicians" class="tab-content">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-bold tracking-tight flex items-center gap-2">
+            <i data-lucide="users" class="w-5 h-5 text-neutral-900"></i> Effectif de la Section
+          </h2>
+          <button onclick="openMusicianModal()" class="bg-black hover:bg-neutral-800 text-white text-xs font-semibold py-2 px-4 rounded-lg transition-colors flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Nouveau Musicien
+          </button>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="flex flex-col md:flex-row gap-2 mb-6 no-print">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"></i>
+            <input type="text" id="musician-search" oninput="renderMusicians()" placeholder="Rechercher par nom, prénom, rôle..." class="w-full pl-9 pr-4 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-black transition-colors">
+          </div>
+          <select id="musician-filter-status" onchange="renderMusicians()" class="border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-black">
+            <option value="all">Tous les statuts</option>
+            <option value="solo">Violon Solo / Chefs d'attaque</option>
+            <option value="ok">En règle / Actif</option>
+            <option value="warning">⚠️ Sous alerte (2 Abs. consécutives)</option>
+            <option value="excluded">❌ Exclus (3 Abs. consécutives)</option>
+          </select>
+        </div>
+
+        <!-- Musicians Table/List -->
+        <div class="border border-neutral-200 rounded-xl overflow-hidden bg-white shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-neutral-50 text-neutral-500 text-xs font-semibold uppercase tracking-wider border-b border-neutral-200">
+                  <th class="py-3.5 px-4 font-bold">Musicien</th>
+                  <th class="py-3.5 px-4 font-bold">Statut Présence & Règle</th>
+                  <th class="py-3.5 px-4 font-bold">Détails / Contacts</th>
+                  <th class="py-3.5 px-4 font-bold text-right no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="musicians-list-body" class="divide-y divide-neutral-100 text-sm">
+                <!-- Dynamic Content -->
+              </tbody>
+            </table>
+          </div>
+          <div id="musicians-empty-state" class="hidden p-8 text-center text-neutral-400">
+            <i data-lucide="user-x" class="w-12 h-12 mx-auto mb-3 text-neutral-300"></i>
+            <p class="text-sm font-medium">Aucun violoniste trouvé dans cette catégorie.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SESSIONS / ATTENDANCE ==================== -->
+      <section id="tab-sessions" class="tab-content hidden">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-bold tracking-tight flex items-center gap-2">
+            <i data-lucide="calendar" class="w-5 h-5 text-neutral-900"></i> Tournées & Présences
+          </h2>
+          <button onclick="openSessionModal()" class="bg-black hover:bg-neutral-800 text-white text-xs font-semibold py-2 px-4 rounded-lg transition-colors flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Nouvelle Session
+          </button>
+        </div>
+
+        <!-- Session Selection Screen -->
+        <div id="session-list-view" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Dynamic cards for sessions -->
+        </div>
+
+        <!-- Session Detail / Roll Call View (Hidden initially) -->
+        <div id="session-detail-view" class="hidden border border-neutral-200 rounded-xl p-6 bg-white shadow-sm mt-4">
+          <div class="flex justify-between items-start border-b border-neutral-100 pb-4 mb-6">
+            <div>
+              <button onclick="closeSessionDetail()" class="text-xs font-medium text-neutral-500 hover:text-black flex items-center gap-1 mb-2">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Retour à la liste
+              </button>
+              <h3 id="current-session-title" class="text-lg font-bold serif-title">Session Printemps 2026</h3>
+              <p id="current-session-desc" class="text-xs text-neutral-400 mt-1">Saisie des présences pour la session</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="deleteSessionConfirm()" class="text-xs text-red-600 hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg font-medium transition-colors">
+                Supprimer la session
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Actions / Quick Attendance Fill -->
+          <div class="flex gap-2 justify-end mb-4">
+            <button onclick="markAllAttendance('Present')" class="text-xs border border-neutral-200 px-3 py-1.5 rounded-lg hover:bg-neutral-50">Tout "Présent"</button>
+            <button onclick="markAllAttendance('Absent')" class="text-xs border border-neutral-200 px-3 py-1.5 rounded-lg hover:bg-neutral-50">Tout "Absent"</button>
+          </div>
+
+          <!-- Roll Call Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="bg-neutral-50 text-neutral-500 text-xs font-semibold uppercase border-b border-neutral-200">
+                  <th class="py-3 px-4 font-bold">Musicien</th>
+                  <th class="py-3 px-4 text-center font-bold">Présent</th>
+                  <th class="py-3 px-4 text-center font-bold">Absent (Excusé)</th>
+                  <th class="py-3 px-4 text-center font-bold">Non inscrit / Inactif</th>
+                </tr>
+              </thead>
+              <tbody id="roll-call-body" class="divide-y divide-neutral-100">
+                <!-- Saisie dynamique de présence -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-6 flex justify-end gap-3">
+            <button onclick="closeSessionDetail()" class="bg-black text-white px-6 py-2 rounded-lg text-xs font-semibold hover:bg-neutral-800 transition-colors">
+              Enregistrer les modifications
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SUBSTITUTE PLAYERS ==================== -->
+      <section id="tab-subs" class="tab-content hidden">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-bold tracking-tight flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-5 h-5 text-neutral-900"></i> Remplaçants Supplémentaires
+          </h2>
+          <button onclick="openSubModal()" class="bg-black hover:bg-neutral-800 text-white text-xs font-semibold py-2 px-4 rounded-lg transition-colors flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Ajouter un Remplaçant
+          </button>
+        </div>
+
+        <p class="text-xs text-neutral-500 mb-6 max-w-2xl leading-relaxed">
+          Base de données des violonistes de secours qualifiés mobilisables pour boucher des trous en cas d'absence imprévue ou d'effectif insuffisant lors d'une session.
+        </p>
+
+        <!-- Subs grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="subs-list">
+          <!-- Dynamic content -->
+        </div>
+
+        <div id="subs-empty-state" class="hidden p-12 text-center text-neutral-400 border border-dashed border-neutral-200 rounded-xl">
+          <i data-lucide="users" class="w-12 h-12 mx-auto mb-3 text-neutral-300"></i>
+          <p class="text-sm font-medium">Aucun remplaçant répertorié pour le moment.</p>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SETTINGS ==================== -->
+      <section id="tab-settings" class="tab-content hidden">
+        <h2 class="text-xl font-bold tracking-tight flex items-center gap-2 mb-6">
+          <i data-lucide="settings" class="w-5 h-5 text-neutral-900"></i> Paramètres & Sauvegarde
+        </h2>
+
+        <div class="space-y-6">
+          <!-- Backup Card -->
+          <div class="border border-neutral-200 rounded-xl p-6">
+            <h3 class="font-bold text-sm mb-2">Exporter / Importer les données</h3>
+            <p class="text-xs text-neutral-500 mb-4">Téléchargez toutes vos données locales sous format JSON pour les sauvegarder ou les transférer vers un autre appareil.</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportData()" class="border border-black bg-black text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-neutral-800 transition-colors flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Exporter au format JSON
+              </button>
+              <button onclick="document.getElementById('import-file-input').click()" class="border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-900 px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importer un fichier JSON
+              </button>
+              <input type="file" id="import-file-input" onchange="importData(event)" class="hidden" accept=".json">
+            </div>
+          </div>
+
+          <!-- Directive Reminder -->
+          <div class="border border-neutral-200 rounded-xl p-6 bg-neutral-50">
+            <h3 class="font-bold text-sm text-neutral-900 flex items-center gap-1.5 mb-2">
+              <i data-lucide="info" class="w-4 h-4 text-neutral-700"></i> Directive d'Absence SJSO
+            </h3>
+            <p class="text-xs text-neutral-600 leading-relaxed mb-3">
+              "Après 2 absences consécutives (2 tournées de suite), le musicien doit obligatoirement faire la 3ème tournée sous peine d'exclusion de l'orchestre et de perte définitive de sa place."
+            </p>
+            <ul class="text-xs text-neutral-600 space-y-1 list-disc list-inside">
+              <li><strong>0 ou 1 absence :</strong> En règle.</li>
+              <li><strong>2 absences consécutives :</strong> Statut d'alerte maximum (participation requise).</li>
+              <li><strong>3 absences consécutives :</strong> Statut d'exclusion déclenché.</li>
+            </ul>
+          </div>
+
+          <!-- PWA Installation Instructions -->
+          <div class="border border-neutral-200 rounded-xl p-6">
+            <h3 class="font-bold text-sm mb-2 flex items-center gap-1.5">
+              <i data-lucide="smartphone" class="w-4 h-4"></i> Installation PWA (Mode Application)
+            </h3>
+            <p class="text-xs text-neutral-500 mb-4">Pour utiliser cette application comme une application native hors-ligne sur votre téléphone :</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div class="bg-neutral-50 p-3.5 rounded-lg border border-neutral-100">
+                <span class="font-bold block mb-1">Sur iOS (iPhone, Safari) :</span>
+                1. Appuyez sur le bouton de <strong class="font-semibold">Partage</strong> <i data-lucide="share" class="w-3 h-3 inline"></i> en bas de Safari.<br>
+                2. Faites défiler et choisissez <strong class="font-semibold">"Sur l'écran d'accueil"</strong>.<br>
+                3. L'application apparaîtra comme une app native !
+              </div>
+              <div class="bg-neutral-50 p-3.5 rounded-lg border border-neutral-100">
+                <span class="font-bold block mb-1">Sur Android (Chrome) :</span>
+                1. Appuyez sur les <strong class="font-semibold">3 points verticaux</strong> <i data-lucide="more-vertical" class="w-3 h-3 inline"></i> en haut à droite.<br>
+                2. Appuyez sur <strong class="font-semibold">"Installer l'application"</strong> ou "Ajouter à l'écran d'accueil".
+              </div>
+            </div>
+          </div>
+
+          <!-- Reset database -->
+          <div class="border border-red-200 rounded-xl p-6 bg-red-50/20">
+            <h3 class="font-bold text-sm text-red-950 mb-1">Zone de danger</h3>
+            <p class="text-xs text-red-700/80 mb-3">Cette opération supprimera l'ensemble des musiciens, des sessions et de l'historique de présence de ce navigateur.</p>
+            <button onclick="resetDatabaseConfirm()" class="bg-white border border-red-200 text-red-700 hover:bg-red-50 text-xs font-semibold py-2 px-4 rounded-lg transition-colors">
+              Réinitialiser l'application
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER NAV BAR (MOBILE FOCUSSED) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-200 py-2.5 px-3 flex justify-around items-center z-50 md:sticky md:bottom-0 no-print max-w-5xl mx-auto shadow-lg">
+      <button onclick="switchTab('musicians')" id="nav-musicians" class="flex flex-col items-center gap-1 text-black font-semibold transition-all">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span class="text-[10px] tracking-wider uppercase">Section</span>
+      </button>
+      <button onclick="switchTab('sessions')" id="nav-sessions" class="flex flex-col items-center gap-1 text-neutral-400 font-medium transition-all">
+        <i data-lucide="calendar" class="w-5 h-5"></i>
+        <span class="text-[10px] tracking-wider uppercase">Présences</span>
+      </button>
+      <button onclick="switchTab('subs')" id="nav-subs" class="flex flex-col items-center gap-1 text-neutral-400 font-medium transition-all">
+        <i data-lucide="user-plus" class="w-5 h-5"></i>
+        <span class="text-[10px] tracking-wider uppercase">Remplaçants</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal background -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex justify-center items-center p-4">
+    
+    <!-- Musician Add/Edit Modal -->
+    <div id="musician-modal" class="bg-white rounded-2xl border border-neutral-200 w-full max-w-lg overflow-hidden shadow-2xl transition-transform transform scale-95 hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-neutral-100 flex justify-between items-center bg-neutral-50">
+        <h3 id="musician-modal-title" class="font-bold serif-title text-base">Nouveau Violoniste</h3>
+        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-neutral-200 transition-colors">
+          <i data-lucide="x" class="w-4 h-4 text-neutral-500"></i>
+        </button>
+      </div>
+      <form id="musician-form" onsubmit="saveMusician(event)" class="p-6 space-y-4">
+        <input type="hidden" id="musician-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Prénom</label>
+            <input type="text" id="musician-firstname" required class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Nom de famille</label>
+            <input type="text" id="musician-lastname" required class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Téléphone</label>
+            <input type="tel" id="musician-phone" placeholder="+41 79 ..." class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">E-mail</label>
+            <input type="email" id="musician-email" placeholder="nom@sjso.ch" class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+          </div>
+        </div>
+        
+        <!-- Premium checkbox for Soloist / Principal designation -->
+        <div class="border border-neutral-200 rounded-lg p-3.5 bg-neutral-50/30 flex items-center justify-between">
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-neutral-900">Violon Solo / Chef d'attaque</span>
+            <span class="text-[10px] text-neutral-400">Ajoute un marqueur de rôle permanent sur sa fiche</span>
+          </div>
+          <input type="checkbox" id="musician-is-solo" class="w-4 h-4 accent-black cursor-pointer">
+        </div>
+
+        <div>
+          <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Notes / Remarques</label>
+          <textarea id="musician-notes" placeholder="e.g. Violon Vuillaume, niveau exceptionnel, conservatoire de Zurich..." rows="2" class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="text-xs font-semibold border border-neutral-200 hover:bg-neutral-50 text-neutral-600 px-4 py-2.5 rounded-lg transition-colors">Annuler</button>
+          <button type="submit" class="text-xs font-semibold bg-black hover:bg-neutral-800 text-white px-4 py-2.5 rounded-lg transition-colors">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Session Add Modal -->
+    <div id="session-modal" class="bg-white rounded-2xl border border-neutral-200 w-full max-w-md overflow-hidden shadow-2xl transition-transform transform scale-95 hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-neutral-100 flex justify-between items-center bg-neutral-50">
+        <h3 class="font-bold serif-title text-base">Planifier un projet / session</h3>
+        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-neutral-200 transition-colors">
+          <i data-lucide="x" class="w-4 h-4 text-neutral-500"></i>
+        </button>
+      </div>
+      <form id="session-form" onsubmit="saveSession(event)" class="p-6 space-y-4">
+        <div>
+          <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Saison de la session</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="border border-neutral-200 rounded-lg p-3 flex items-center gap-2 cursor-pointer hover:bg-neutral-50 transition-colors">
+              <input type="radio" name="session-season" value="Printemps" checked class="accent-black">
+              <span class="text-xs font-semibold">🌸 Printemps</span>
+            </label>
+            <label class="border border-neutral-200 rounded-lg p-3 flex items-center gap-2 cursor-pointer hover:bg-neutral-50 transition-colors">
+              <input type="radio" name="session-season" value="Automne" class="accent-black">
+              <span class="text-xs font-semibold">🍂 Automne</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Année</label>
+          <input type="number" id="session-year" required value="2026" min="2020" max="2035" class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Détails de la tournée (Optionnel)</label>
+          <input type="text" id="session-desc" placeholder="e.g. Symphonie de Mahler, concerts à Zurich, Genève..." class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="text-xs font-semibold border border-neutral-200 hover:bg-neutral-50 text-neutral-600 px-4 py-2.5 rounded-lg transition-colors">Annuler</button>
+          <button type="submit" class="text-xs font-semibold bg-black hover:bg-neutral-800 text-white px-4 py-2.5 rounded-lg transition-colors">Créer la session</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Substitute Add/Edit Modal -->
+    <div id="sub-modal" class="bg-white rounded-2xl border border-neutral-200 w-full max-w-md overflow-hidden shadow-2xl transition-transform transform scale-95 hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-neutral-100 flex justify-between items-center bg-neutral-50">
+        <h3 id="sub-modal-title" class="font-bold serif-title text-base">Ajouter un remplaçant</h3>
+        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-neutral-200 transition-colors">
+          <i data-lucide="x" class="w-4 h-4 text-neutral-500"></i>
+        </button>
+      </div>
+      <form id="sub-form" onsubmit="saveSub(event)" class="p-6 space-y-4">
+        <input type="hidden" id="sub-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Prénom</label>
+            <input type="text" id="sub-firstname" required class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Nom</label>
+            <input type="text" id="sub-lastname" required class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Téléphone</label>
+            <input type="tel" id="sub-phone" placeholder="+41 79 ..." class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">E-mail</label>
+            <input type="email" id="sub-email" placeholder="remplaçant@mail.ch" class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Niveau / Institution d'origine</label>
+          <input type="text" id="sub-level" placeholder="e.g. HEM Genève, Pro, Conservatoire Lausanne..." class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50">
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">Disponibilité / Remarques</label>
+          <textarea id="sub-notes" placeholder="e.g. Souvent libre les week-ends, dispo pour Printemps 2026..." rows="2" class="w-full text-sm border border-neutral-200 rounded-lg p-2.5 focus:outline-none focus:border-black transition-colors bg-neutral-50/50"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="text-xs font-semibold border border-neutral-200 hover:bg-neutral-50 text-neutral-600 px-4 py-2.5 rounded-lg transition-colors">Annuler</button>
+          <button type="submit" class="text-xs font-semibold bg-black hover:bg-neutral-800 text-white px-4 py-2.5 rounded-lg transition-colors">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Feedback Message Box (Toast) -->
+    <div id="feedback-toast" class="bg-black text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 max-w-sm w-full mx-auto hidden border border-neutral-800">
+      <i data-lucide="check-circle" class="w-5 h-5 text-white flex-shrink-0"></i>
+      <span id="feedback-toast-text" class="text-xs font-medium">Opération réussie.</span>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="bg-white rounded-2xl border border-neutral-200 w-full max-w-sm p-6 overflow-hidden shadow-2xl transition-transform transform scale-95 hidden flex flex-col">
+      <h3 id="confirm-title" class="font-bold text-base serif-title text-neutral-900 mb-2">Confirmation requise</h3>
+      <p id="confirm-desc" class="text-xs text-neutral-500 mb-6">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="text-xs font-semibold border border-neutral-200 hover:bg-neutral-50 px-4 py-2 rounded-lg">Annuler</button>
+        <button id="confirm-btn-action" class="text-xs font-semibold bg-neutral-950 text-white hover:bg-neutral-900 px-4 py-2 rounded-lg">Confirmer</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Local Database Structure
+    let appData = {
+      musicians: [],
+      sessions: [],
+      subs: []
+    };
+
+    // Initial default demo data (customized with Solo tags)
+    const mockMusicians = [
+      { id: "1", firstname: "Amélie", lastname: "Favre", email: "amelie.favre@sjso.ch", phone: "+41 78 123 45 67", notes: "Violon solo de l'orchestre.", isSolo: true },
+      { id: "2", firstname: "Gilles", lastname: "Bochud", email: "gilles.b@sjso.ch", phone: "+41 79 345 67 89", notes: "Chef d'attaque seconds pupitres par intermittence.", isSolo: true },
+      { id: "3", firstname: "Chloé", lastname: "Keller", email: "chloe.keller@sjso.ch", phone: "+41 76 987 65 43", notes: "Étudiante à l'HEMU Genève.", isSolo: false },
+      { id: "4", firstname: "Mathieu", lastname: "Wenger", email: "m.wenger@sjso.ch", phone: "+41 79 111 22 33", notes: "Excellent lecteur à vue.", isSolo: false },
+      { id: "5", firstname: "Elena", lastname: "Rossi", email: "e.rossi@sjso.ch", phone: "+41 77 444 55 66", notes: "Régulière.", isSolo: false }
+    ];
+
+    const mockSessions = [
+      { id: "s1", season: "Printemps", year: 2025, desc: "Symphonie n° 5 de Tchaïkovski", attendance: { "1": "Present", "2": "Absent", "3": "Present", "4": "Absent", "5": "Present" } },
+      { id: "s2", season: "Automne", year: 2025, desc: "Le Sacre du Printemps de Stravinsky", attendance: { "1": "Present", "2": "Absent", "3": "Present", "4": "Absent", "5": "Present" } },
+      { id: "s3", season: "Printemps", year: 2026, desc: "Symphonie Alpestre de Strauss", attendance: { "1": "Present", "2": "Present", "3": "Present", "4": "Present", "5": "Present" } }
+    ];
+
+    const mockSubs = [
+      { id: "sub1", firstname: "Marc-André", lastname: "Léger", email: "ma.leger@sunrise.ch", phone: "+41 79 555 88 99", level: "HEM Lausanne - Diplômé", notes: "Dispo à court préavis pour les tournées." },
+      { id: "sub2", firstname: "Sophie", lastname: "Müller", email: "sophie.m@gmx.ch", phone: "+41 78 222 33 44", level: "Amateur avancé (Ex-SJSO)", notes: "Connaît bien le répertoire romantique." }
+    ];
+
+    // Core Init Function
+    window.onload = function() {
+      // Load from localStorage or use mock
+      const savedData = localStorage.getItem('sjso_violin_mgr_data');
+      if (savedData) {
+        try {
+          appData = JSON.parse(savedData);
+        } catch(e) {
+          console.error("Erreur de décodage des données locales, chargement mock.", e);
+          loadMockData();
+        }
+      } else {
+        loadMockData();
+      }
+
+      lucide.createIcons();
+      switchTab('musicians');
+      updateDashboardStats();
+
+      // Basic PWA Service Worker Simulator
+      if ('serviceWorker' in navigator) {
+        const swText = `
+          const CACHE_NAME = 'sjso-violins-v2';
+          self.addEventListener('install', event => {
+            event.waitUntil(caches.open(CACHE_NAME));
+          });
+          self.addEventListener('fetch', event => {
+            event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+          });
+        `;
+        const blob = new Blob([swText], {type: 'application/javascript'});
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    };
+
+    function loadMockData() {
+      appData.musicians = [...mockMusicians];
+      appData.sessions = [...mockSessions];
+      appData.subs = [...mockSubs];
+      saveToStorage();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem('sjso_violin_mgr_data', JSON.stringify(appData));
+      updateDashboardStats();
+    }
+
+    // Tab switcher
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      // Update Nav bar icons highlighting
+      const navIds = ['musicians', 'sessions', 'subs', 'settings'];
+      navIds.forEach(id => {
+        const navBtn = document.getElementById('nav-' + id);
+        if (navBtn) {
+          if (id === tabId) {
+            navBtn.classList.add('text-black', 'font-semibold');
+            navBtn.classList.remove('text-neutral-400', 'font-medium');
+          } else {
+            navBtn.classList.add('text-neutral-400', 'font-medium');
+            navBtn.classList.remove('text-black', 'font-semibold');
+          }
+        }
+      });
+
+      // Tab specific refresh routines
+      if (tabId === 'musicians') {
+        renderMusicians();
+      } else if (tabId === 'sessions') {
+        renderSessions();
+      } else if (tabId === 'subs') {
+        renderSubs();
+      }
+    }
+
+    // Custom non-blocking feedback
+    function showToast(message) {
+      const toast = document.getElementById('feedback-toast');
+      const toastText = document.getElementById('feedback-toast-text');
+      toastText.innerText = message;
+      
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      toast.classList.remove('hidden');
+      
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        if (document.getElementById('musician-modal').classList.contains('hidden') &&
+            document.getElementById('session-modal').classList.contains('hidden') &&
+            document.getElementById('sub-modal').classList.contains('hidden') &&
+            document.getElementById('confirm-modal').classList.contains('hidden')) {
+          backdrop.classList.add('hidden');
+        }
+      }, 1500);
+    }
+
+    // Dynamic rule processing:
+    // After 2 consecutive absences, mandatory 3rd session, else exclusion
+    function getMusicianAbsenceStatus(musicianId) {
+      // Sort sessions chronologically (older first to track progression)
+      const sortedSessions = [...appData.sessions].sort((a, b) => {
+        if (a.year !== b.year) return a.year - b.year;
+        return a.season === 'Printemps' ? -1 : 1;
+      });
+
+      let consecutiveAbsences = 0;
+      let historyDetails = [];
+
+      for (let session of sortedSessions) {
+        const status = session.attendance?.[musicianId];
+        if (status === 'Absent') {
+          consecutiveAbsences++;
+          historyDetails.push({ name: `${session.season} ${session.year}`, status: 'Absent' });
+        } else if (status === 'Present') {
+          consecutiveAbsences = 0; // reset sequence
+          historyDetails.push({ name: `${session.season} ${session.year}`, status: 'Présent' });
+        }
+      }
+
+      let badgeClass = 'bg-neutral-100 text-neutral-800 border-neutral-200';
+      let text = 'En règle';
+      let urgency = 0; // 0=OK, 1=1 Abs, 2=Alerte 2 Abs, 3=Exclusion
+
+      if (consecutiveAbsences === 1) {
+        badgeClass = 'bg-neutral-50 text-neutral-600 border-neutral-200';
+        text = '1 Absence';
+        urgency = 1;
+      } else if (consecutiveAbsences === 2) {
+        badgeClass = 'bg-amber-50 text-amber-800 border-amber-300 font-bold';
+        text = '⚠️ Alerte (2 Abs)';
+        urgency = 2;
+      } else if (consecutiveAbsences >= 3) {
+        badgeClass = 'bg-red-50 text-red-800 border-red-300 font-bold';
+        text = '❌ Exclu (3+ Abs)';
+        urgency = 3;
+      }
+
+      return {
+        consecutive: consecutiveAbsences,
+        badgeClass,
+        text,
+        urgency,
+        history: historyDetails
+      };
+    }
+
+    function updateDashboardStats() {
+      document.getElementById('stat-active-count').innerText = appData.musicians.length;
+      
+      let warningCount = 0;
+      appData.musicians.forEach(m => {
+        const stats = getMusicianAbsenceStatus(m.id);
+        if (stats.urgency === 2) warningCount++;
+      });
+      document.getElementById('stat-warning-count').innerHTML = `${warningCount} <span class="text-xs font-sans px-1.5 py-0.5 ${warningCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-neutral-100 text-neutral-500'} rounded-md">Alerte</span>`;
+      document.getElementById('stat-subs-count').innerText = appData.subs.length;
+
+      const sortedSessions = [...appData.sessions].sort((a, b) => {
+        if (a.year !== b.year) return b.year - a.year;
+        return a.season === 'Printemps' ? 1 : -1;
+      });
+      if (sortedSessions.length > 0) {
+        const last = sortedSessions[0];
+        document.getElementById('stat-last-session').innerText = `${last.season} ${last.year}`;
+      } else {
+        document.getElementById('stat-last-session').innerText = "Aucun projet";
+      }
+    }
+
+
+    // ==================== TAB 1: MUSICIANS REGISTER ====================
+
+    function renderMusicians() {
+      const tbody = document.getElementById('musicians-list-body');
+      const emptyState = document.getElementById('musicians-empty-state');
+      const searchQuery = document.getElementById('musician-search').value.toLowerCase();
+      const statusFilter = document.getElementById('musician-filter-status').value;
+
+      tbody.innerHTML = '';
+      let renderedCount = 0;
+
+      appData.musicians.forEach(musician => {
+        const fullName = `${musician.firstname} ${musician.lastname}`.toLowerCase();
+        const roleLabel = musician.isSolo ? "violon solo chef d'attaque principal" : "tutti";
+        
+        const nameMatch = fullName.includes(searchQuery) || 
+                          roleLabel.includes(searchQuery) ||
+                          (musician.notes && musician.notes.toLowerCase().includes(searchQuery));
+        
+        const attendanceStats = getMusicianAbsenceStatus(musician.id);
+        
+        let statusMatch = true;
+        if (statusFilter === 'solo' && !musician.isSolo) statusMatch = false;
+        if (statusFilter === 'ok' && attendanceStats.urgency > 1) statusMatch = false;
+        if (statusFilter === 'warning' && attendanceStats.urgency !== 2) statusMatch = false;
+        if (statusFilter === 'excluded' && attendanceStats.urgency !== 3) statusMatch = false;
+
+        if (nameMatch && statusMatch) {
+          renderedCount++;
+          
+          let historyHtml = '';
+          attendanceStats.history.slice(-4).forEach(h => {
+            const dotColor = h.status === 'Présent' ? 'bg-neutral-900' : 'bg-neutral-200 border border-neutral-400';
+            const tooltip = `${h.name} : ${h.status}`;
+            historyHtml += `<span class="w-2.5 h-2.5 rounded-full ${dotColor} inline-block" title="${tooltip}"></span>`;
+          });
+
+          if (historyHtml === '') historyHtml = '<span class="text-xs text-neutral-300 font-normal">Aucun historique</span>';
+
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-neutral-50/50 transition-colors";
+          tr.innerHTML = `
+            <td class="py-4 px-4">
+              <div class="flex flex-col">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-neutral-950 text-sm">
+                    ${musician.lastname.toUpperCase()} ${musician.firstname}
+                  </span>
+                  ${musician.isSolo ? `
+                    <span class="bg-black text-white text-[9px] font-bold tracking-widest px-1.5 py-0.5 rounded-sm uppercase">SOLO</span>
+                  ` : ''}
+                </div>
+                <span class="text-[11px] text-neutral-400 mt-0.5">ID: #${musician.id}</span>
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              <div class="flex flex-col gap-1.5 items-start">
+                <span class="px-2.5 py-1 text-xs border rounded-full font-semibold ${attendanceStats.badgeClass}">
+                  ${attendanceStats.text}
+                </span>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="text-[10px] text-neutral-400 uppercase tracking-wider font-semibold">Historique:</span>
+                  <div class="flex gap-1 items-center">
+                    ${historyHtml}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              <div class="flex flex-col gap-1 text-xs text-neutral-600">
+                <div class="flex items-center gap-1">
+                  <i data-lucide="phone" class="w-3.5 h-3.5 text-neutral-400"></i>
+                  <a href="tel:${musician.phone || ''}" class="hover:underline font-medium">${musician.phone || 'Non renseigné'}</a>
+                </div>
+                <div class="flex items-center gap-1">
+                  <i data-lucide="mail" class="w-3.5 h-3.5 text-neutral-400"></i>
+                  <a href="mailto:${musician.email || ''}" class="hover:underline">${musician.email || 'Non renseigné'}</a>
+                </div>
+                ${musician.notes ? `<p class="text-[11px] text-neutral-400 italic mt-1 max-w-xs truncate" title="${musician.notes}">${musician.notes}</p>` : ''}
+              </div>
+            </td>
+            <td class="py-4 px-4 text-right no-print">
+              <div class="flex justify-end gap-1.5">
+                <button onclick="openMusicianModal('${musician.id}')" class="p-1.5 text-neutral-600 hover:bg-neutral-100 border border-neutral-200 rounded-lg transition-colors" title="Modifier">
+                  <i data-lucide="edit-3" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteMusicianConfirm('${musician.id}')" class="p-1.5 text-red-600 hover:bg-red-50 border border-red-200 rounded-lg transition-colors" title="Retirer">
+                  <i data-lucide="user-minus" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+      });
+
+      lucide.createIcons();
+
+      if (renderedCount === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+    }
+
+    function openMusicianModal(musicianId = null) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const modal = document.getElementById('musician-modal');
+      const form = document.getElementById('musician-form');
+      const title = document.getElementById('musician-modal-title');
+      
+      form.reset();
+      document.getElementById('musician-id').value = '';
+      document.getElementById('musician-is-solo').checked = false;
+
+      if (musicianId) {
+        title.innerText = "Modifier les informations";
+        const m = appData.musicians.find(item => item.id === musicianId);
+        if (m) {
+          document.getElementById('musician-id').value = m.id;
+          document.getElementById('musician-firstname').value = m.firstname;
+          document.getElementById('musician-lastname').value = m.lastname;
+          document.getElementById('musician-phone').value = m.phone || '';
+          document.getElementById('musician-email').value = m.email || '';
+          document.getElementById('musician-is-solo').checked = m.isSolo || false;
+          document.getElementById('musician-notes').value = m.notes || '';
+        }
+      } else {
+        title.innerText = "Nouveau Violoniste";
+      }
+
+      backdrop.classList.remove('hidden');
+      modal.classList.remove('hidden');
+    }
+
+    function saveMusician(event) {
+      event.preventDefault();
+      const id = document.getElementById('musician-id').value;
+      const firstname = document.getElementById('musician-firstname').value.trim();
+      const lastname = document.getElementById('musician-lastname').value.trim();
+      const phone = document.getElementById('musician-phone').value.trim();
+      const email = document.getElementById('musician-email').value.trim();
+      const isSolo = document.getElementById('musician-is-solo').checked;
+      const notes = document.getElementById('musician-notes').value.trim();
+
+      if (id) {
+        const index = appData.musicians.findIndex(m => m.id === id);
+        if (index !== -1) {
+          appData.musicians[index] = { id, firstname, lastname, phone, email, isSolo, notes };
+          showToast("Violoniste mis à jour.");
+        }
+      } else {
+        const newId = Date.now().toString();
+        appData.musicians.push({ id: newId, firstname, lastname, phone, email, isSolo, notes });
+        showToast("Nouveau violoniste ajouté.");
+      }
+
+      saveToStorage();
+      closeModal();
+      renderMusicians();
+    }
+
+    function deleteMusicianConfirm(musicianId) {
+      const m = appData.musicians.find(item => item.id === musicianId);
+      if (!m) return;
+
+      openConfirmModal(
+        `Retirer ${m.firstname} ${m.lastname.toUpperCase()}`,
+        "Voulez-vous vraiment retirer ce musicien de l'effectif ? Ses données d'absences historiques seront conservées.",
+        () => {
+          appData.musicians = appData.musicians.filter(item => item.id !== musicianId);
+          saveToStorage();
+          renderMusicians();
+          showToast("Musicien retiré de la section.");
+          closeConfirmModal();
+        }
+      );
+    }
+
+
+    // ==================== TAB 2: SESSIONS / ATTENDANCE ====================
+
+    let activeSessionIdForRollCall = null;
+
+    function renderSessions() {
+      const listContainer = document.getElementById('session-list-view');
+      listContainer.innerHTML = '';
+
+      const sortedSessions = [...appData.sessions].sort((a, b) => {
+        if (a.year !== b.year) return b.year - a.year;
+        return a.season === 'Printemps' ? 1 : -1;
+      });
+
+      sortedSessions.forEach(session => {
+        let presentCount = 0;
+        let absentCount = 0;
+
+        Object.values(session.attendance || {}).forEach(status => {
+          if (status === 'Present') presentCount++;
+          if (status === 'Absent') absentCount++;
+        });
+
+        const card = document.createElement('div');
+        card.className = "border border-neutral-200 hover:border-black p-5 rounded-xl bg-white shadow-sm flex flex-col justify-between transition-all cursor-pointer";
+        card.onclick = () => openSessionDetail(session.id);
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-bold px-2 py-0.5 bg-neutral-900 text-white uppercase rounded tracking-wider">
+                ${session.season === 'Printemps' ? '🌸 Printemps' : '🍂 Automne'} ${session.year}
+              </span>
+              <span class="text-[11px] text-neutral-400 font-medium">ID: #${session.id}</span>
+            </div>
+            <h4 class="font-bold text-sm text-neutral-900 mt-3 serif-title truncate">${session.desc || 'Aucun détail de programme'}</h4>
+          </div>
+          
+          <div class="mt-6 pt-4 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+            <div class="flex gap-4">
+              <span><strong>${presentCount}</strong> Présents</span>
+              <span><strong>${absentCount}</strong> Absents</span>
+            </div>
+            <span class="text-black font-semibold flex items-center gap-1">Feuille de présence <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+          </div>
+        `;
+        listContainer.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function openSessionModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      const modal = document.getElementById('session-modal');
+      document.getElementById('session-form').reset();
+      
+      backdrop.classList.remove('hidden');
+      modal.classList.remove('hidden');
+    }
+
+    function saveSession(event) {
+      event.preventDefault();
+      const season = document.querySelector('input[name="session-season"]:checked').value;
+      const year = parseInt(document.getElementById('session-year').value);
+      const desc = document.getElementById('session-desc').value.trim();
+
+      const newId = 'sess_' + Date.now().toString();
+      
+      const initialAttendance = {};
+      appData.musicians.forEach(m => {
+        initialAttendance[m.id] = 'Present';
+      });
+
+      appData.sessions.push({
+        id: newId,
+        season,
+        year,
+        desc,
+        attendance: initialAttendance
+      });
+
+      saveToStorage();
+      closeModal();
+      renderSessions();
+      openSessionDetail(newId);
+    }
+
+    function openSessionDetail(sessionId) {
+      activeSessionIdForRollCall = sessionId;
+      const session = appData.sessions.find(s => s.id === sessionId);
+      if (!session) return;
+
+      document.getElementById('session-list-view').classList.add('hidden');
+      document.getElementById('session-detail-view').classList.remove('hidden');
+
+      document.getElementById('current-session-title').innerText = `${session.season === 'Printemps' ? '🌸 Printemps' : '🍂 Automne'} ${session.year}`;
+      document.getElementById('current-session-desc').innerText = session.desc || "Aucune description de programme.";
+
+      const tbody = document.getElementById('roll-call-body');
+      tbody.innerHTML = '';
+
+      if (appData.musicians.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-neutral-400 text-xs">Aucun musicien dans la liste de la section pour le moment.</td></tr>`;
+        return;
+      }
+
+      // Sort by last name for easier roll call on physical/mobile lists
+      const sortedMusiciansForRoll = [...appData.musicians].sort((a,b) => a.lastname.localeCompare(b.lastname));
+
+      sortedMusiciansForRoll.forEach(musician => {
+        const currentStatus = session.attendance?.[musician.id] || 'Non-inscrit';
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-neutral-50/40 transition-colors";
+        tr.innerHTML = `
+          <td class="py-3.5 px-4">
+            <div class="flex flex-col">
+              <span class="font-bold text-neutral-900">${musician.lastname.toUpperCase()} ${musician.firstname}</span>
+              ${musician.isSolo ? `<span class="text-[10px] font-bold text-neutral-400">Violon Solo / Chef d'attaque</span>` : `<span class="text-[10px] text-neutral-400">Tutti</span>`}
+            </div>
+          </td>
+          <td class="py-3 px-4 text-center">
+            <input type="radio" name="attendance-${musician.id}" value="Present" ${currentStatus === 'Present' ? 'checked' : ''} onchange="updateSingleAttendance('${musician.id}', 'Present')" class="w-4 h-4 accent-black cursor-pointer">
+          </td>
+          <td class="py-3 px-4 text-center">
+            <input type="radio" name="attendance-${musician.id}" value="Absent" ${currentStatus === 'Absent' ? 'checked' : ''} onchange="updateSingleAttendance('${musician.id}', 'Absent')" class="w-4 h-4 accent-black cursor-pointer">
+          </td>
+          <td class="py-3 px-4 text-center">
+            <input type="radio" name="attendance-${musician.id}" value="Non-inscrit" ${currentStatus === 'Non-inscrit' ? 'checked' : ''} onchange="updateSingleAttendance('${musician.id}', 'Non-inscrit')" class="w-4 h-4 accent-neutral-400 cursor-pointer">
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function closeSessionDetail() {
+      document.getElementById('session-detail-view').classList.add('hidden');
+      document.getElementById('session-list-view').classList.remove('hidden');
+      activeSessionIdForRollCall = null;
+      renderSessions();
+      updateDashboardStats();
+    }
+
+    function updateSingleAttendance(musicianId, status) {
+      const session = appData.sessions.find(s => s.id === activeSessionIdForRollCall);
+      if (!session) return;
+
+      if (!session.attendance) session.attendance = {};
+      session.attendance[musicianId] = status;
+      saveToStorage();
+    }
+
+    function markAllAttendance(status) {
+      if (!activeSessionIdForRollCall) return;
+      const session = appData.sessions.find(s => s.id === activeSessionIdForRollCall);
+      if (!session) return;
+
+      appData.musicians.forEach(m => {
+        session.attendance[m.id] = status;
+      });
+
+      saveToStorage();
+      openSessionDetail(activeSessionIdForRollCall);
+    }
+
+    function deleteSessionConfirm() {
+      if (!activeSessionIdForRollCall) return;
+      const session = appData.sessions.find(s => s.id === activeSessionIdForRollCall);
+      if (!session) return;
+
+      openConfirmModal(
+        "Supprimer la session",
+        `Voulez-vous supprimer définitivement la session ${session.season} ${session.year} ? Les absences rattachées seront effacées de l'historique.`,
+        () => {
+          appData.sessions = appData.sessions.filter(s => s.id !== activeSessionIdForRollCall);
+          saveToStorage();
+          closeSessionDetail();
+          closeConfirmModal();
+          showToast("Session supprimée.");
+        }
+      );
+    }
+
+
+    // ==================== TAB 3: SUBSTITUTE PLAYERS ====================
+
+    function renderSubs() {
+      const container = document.getElementById('subs-list');
+      const emptyState = document.getElementById('subs-empty-state');
+      container.innerHTML = '';
+
+      if (appData.subs.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      appData.subs.forEach(sub => {
+        const card = document.createElement('div');
+        card.className = "border border-neutral-200 p-5 rounded-xl bg-white shadow-sm flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h4 class="font-bold text-neutral-950 text-sm">${sub.lastname.toUpperCase()} ${sub.firstname}</h4>
+                <p class="text-xs text-neutral-400 mt-0.5">${sub.level || 'Niveau non spécifié'}</p>
+              </div>
+              <div class="flex gap-1 no-print">
+                <button onclick="openSubModal('${sub.id}')" class="p-1.5 text-neutral-500 hover:bg-neutral-50 border border-neutral-200 rounded-lg transition-colors">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteSubConfirm('${sub.id}')" class="p-1.5 text-red-600 hover:bg-red-50 border border-red-150 rounded-lg transition-colors">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            
+            ${sub.notes ? `<p class="text-xs text-neutral-600 italic bg-neutral-50 p-2.5 rounded-lg border border-neutral-100 mt-3">${sub.notes}</p>` : ''}
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-neutral-100 grid grid-cols-2 gap-2 text-xs no-print">
+            <a href="tel:${sub.phone || ''}" class="flex items-center justify-center gap-1.5 border border-neutral-200 hover:bg-neutral-50 py-2 rounded-lg font-semibold transition-colors">
+              <i data-lucide="phone" class="w-3.5 h-3.5 text-neutral-400"></i> Appeler
+            </a>
+            <a href="mailto:${sub.email || ''}" class="flex items-center justify-center gap-1.5 border border-neutral-200 hover:bg-neutral-50 py-2 rounded-lg font-semibold transition-colors">
+              <i data-lucide="mail" class="w-3.5 h-3.5 text-neutral-400"></i> Écrire
+            </a>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function openSubModal(subId = null) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const modal = document.getElementById('sub-modal');
+      const form = document.getElementById('sub-form');
+      const title = document.getElementById('sub-modal-title');
+      
+      form.reset();
+      document.getElementById('sub-id').value = '';
+
+      if (subId) {
+        title.innerText = "Modifier le Remplaçant";
+        const s = appData.subs.find(item => item.id === subId);
+        if (s) {
+          document.getElementById('sub-id').value = s.id;
+          document.getElementById('sub-firstname').value = s.firstname;
+          document.getElementById('sub-lastname').value = s.lastname;
+          document.getElementById('sub-phone').value = s.phone || '';
+          document.getElementById('sub-email').value = s.email || '';
+          document.getElementById('sub-level').value = s.level || '';
+          document.getElementById('sub-notes').value = s.notes || '';
+        }
+      } else {
+        title.innerText = "Ajouter un Remplaçant";
+      }
+
+      backdrop.classList.remove('hidden');
+      modal.classList.remove('hidden');
+    }
+
+    function saveSub(event) {
+      event.preventDefault();
+      const id = document.getElementById('sub-id').value;
+      const firstname = document.getElementById('sub-firstname').value.trim();
+      const lastname = document.getElementById('sub-lastname').value.trim();
+      const phone = document.getElementById('sub-phone').value.trim();
+      const email = document.getElementById('sub-email').value.trim();
+      const level = document.getElementById('sub-level').value.trim();
+      const notes = document.getElementById('sub-notes').value.trim();
+
+      if (id) {
+        const index = appData.subs.findIndex(s => s.id === id);
+        if (index !== -1) {
+          appData.subs[index] = { id, firstname, lastname, phone, email, level, notes };
+          showToast("Fiche remplaçant mise à jour.");
+        }
+      } else {
+        const newId = 'sub_' + Date.now().toString();
+        appData.subs.push({ id: newId, firstname, lastname, phone, email, level, notes });
+        showToast("Remplaçant ajouté à la liste.");
+      }
+
+      saveToStorage();
+      closeModal();
+      renderSubs();
+    }
+
+    function deleteSubConfirm(subId) {
+      const s = appData.subs.find(item => item.id === subId);
+      if (!s) return;
+
+      openConfirmModal(
+        "Retirer le remplaçant",
+        `Voulez-vous vraiment supprimer ${s.firstname} ${s.lastname.toUpperCase()} de la base de données de secours ?`,
+        () => {
+          appData.subs = appData.subs.filter(item => item.id !== subId);
+          saveToStorage();
+          renderSubs();
+          showToast("Remplaçant retiré.");
+          closeConfirmModal();
+        }
+      );
+    }
+
+
+    // ==================== SETTINGS / EXPORT / RESET ====================
+
+    function exportData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `sjso_violons_data_${Date.now()}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      showToast("Données exportées avec succès.");
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported.musicians && imported.sessions && imported.subs) {
+            appData = imported;
+            saveToStorage();
+            showToast("Données importées avec succès.");
+            switchTab('musicians');
+          } else {
+            showToast("Erreur : Format de fichier JSON invalide.");
+          }
+        } catch(err) {
+          showToast("Erreur lors de la lecture du fichier.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDatabaseConfirm() {
+      openConfirmModal(
+        "Réinitialiser complètement",
+        "Attention, toutes vos données (musiciens, historiques d'absences, remplaçants) seront définitivement effacées du navigateur.",
+        () => {
+          localStorage.removeItem('sjso_violin_mgr_data');
+          appData = { musicians: [], sessions: [], subs: [] };
+          saveToStorage();
+          closeConfirmModal();
+          showToast("Application réinitialisée.");
+          switchTab('musicians');
+        }
+      );
+    }
+
+
+    // ==================== MODAL SYSTEM HELPERS ====================
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.getElementById('musician-modal').classList.add('hidden');
+      document.getElementById('session-modal').classList.add('hidden');
+      document.getElementById('sub-modal').classList.add('hidden');
+    }
+
+    let confirmCallback = null;
+
+    function openConfirmModal(title, description, onConfirm) {
+      document.getElementById('confirm-title').innerText = title;
+      document.getElementById('confirm-desc').innerText = description;
+      
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-btn-action').onclick = confirmCallback;
+
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      confirmCallback = null;
+    }
+  </script>
+</body>
+</html>
+
+```
